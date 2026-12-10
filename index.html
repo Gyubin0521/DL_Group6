@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장학금 찾기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE everyday tool for students, plain and exact
+   IDEA a university aid office notice board: one green board, programs pinned below
+   PICTURE the live match count and a 12-month strip of when matching programs open
+   COLOUR deep forest green ground for the board, white sheet below, mint and one warm red for deadlines
+   TYPE Pretendard throughout, heavy for figures
+   LAYOUT board band with form left, count + month strip right; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1510);--ink:light-dark(#10201a,#e4efe8);--mut:light-dark(#4d5f57,#9fb5aa);--line:light-dark(#dbe4df,#21352c);--card:light-dark(#ffffff,#0f1f18);--soft:light-dark(#eef5f1,#13261d);--g:#0d3b2b;--g2:#145239;--mint:#9fe0bb;--on:light-dark(#137a48,#5fd096);--red:light-dark(#c7362b,#ff7a6b);--amb:light-dark(#8a5a00,#f0c25b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;font-size:16px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.board{background:var(--g);color:#eaf6ef}
+.board h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.src{color:#b9d6c6;margin:0 0 26px;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,44px);align-items:stretch}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px;align-content:start}
+.form label{display:grid;gap:5px;font-size:14px;color:#cfe5d9;font-weight:500}
+.form select,.form input{height:46px;border-radius:8px;border:1px solid #2f6b52;background:#0a2f22;color:#f2fbf6;padding:0 12px;width:100%}
+.form select:focus-visible,.form input:focus-visible{outline:3px solid var(--mint);outline-offset:1px}
+.form .wide{grid-column:1/-1}
+.preset{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:#b9d6c6}
+.preset button{min-height:36px;border-radius:18px;border:1px solid #2f6b52;background:transparent;color:#e2f3ea;padding:0 14px;cursor:pointer}
+.preset button:hover{background:#134a35}
+.res{background:var(--g2);border-radius:12px;padding:clamp(18px,2.4vw,28px);display:grid;grid-template-rows:auto auto 1fr;gap:16px}
+.big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big b{font-size:clamp(56px,8vw,88px);line-height:.95;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big span{font-size:17px;color:#d4eadf}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.figs li{border-top:1px solid #3b7a5f;padding-top:6px;font-size:13px;color:#c2ddcf}
+.figs b{display:block;font-size:24px;color:#fff;font-variant-numeric:tabular-nums;font-weight:700}
+.figs li.hot b{color:var(--mint)}
+.cal h2{font-size:15px;font-weight:600;margin:0 0 8px;color:#e2f3ea}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:120px}
+.mo{display:grid;grid-template-rows:1fr auto auto;height:100%;text-align:center;font-size:13px;color:#b9d6c6}
+.mo .bar{align-self:end;background:#4f9a76;border-radius:3px 3px 0 0;min-height:2px;transition:height .35s ease}
+.mo.now .bar{background:var(--mint)}
+.mo.now{color:#fff;font-weight:700}
+.mo i{font-style:normal;font-variant-numeric:tabular-nums;color:#e8f6ee;font-size:12px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}.months{height:96px}.mo i{display:none}.mo.now i,.mo.top i{display:block}}
+</style>
+<header class="band board">
+ <div class="wrap">
+  <h1>장학금 찾기</h1>
+  <p class="src" id="src">한국장학재단 학자금지원정보 (공공데이터포털, 2026-11-10 파일) · 불러오는 중…</p>
+  <div class="grid">
+   <form class="form" id="f" autocomplete="off">
+    <label>학교 유형
+     <select id="school">
+      <option value="0">4년제 대학</option><option value="1">전문대 (2~3년제)</option><option value="2">일반대학원</option><option value="3">전문대학원</option><option value="5">기술대학</option><option value="6">원격대학 (사이버대)</option><option value="7">학점은행제</option><option value="8">해외대학</option>
+     </select></label>
+    <label>학기
+     <select id="grade">
+      <option value="0">신입생 (1학기)</option><option value="1">2학기</option><option value="2">3학기</option><option value="3">4학기</option><option value="4">5학기</option><option value="5">6학기</option><option value="6">7학기</option><option value="7">8학기 이상</option><option value="8">석사 1학기</option><option value="9">석사 2학기 이상</option><option value="10">박사과정</option>
+     </select></label>
+    <label>전공 계열
+     <select id="major">
+      <option value="0">공학계열</option><option value="6">자연계열</option><option value="2">사회계열</option><option value="5">인문계열</option><option value="1">교육계열</option><option value="4">의약계열</option><option value="3">예체능계열</option>
+     </select></label>
+    <label>거주 시·도
+     <select id="region"></select></label>
+    <label class="wide">기준 날짜
+     <input type="date" id="ref"></label>
+    <div class="preset">보고서 예시:
+     <button type="button" data-p="0,2,0,Jeonnam">4년제 공학 3학기, 전남</button>
+     <button type="button" data-p="1,0,5,Seoul">전문대 신입생 인문, 서울</button>
+     <button type="button" data-p="2,9,6,Busan">석사 자연계열, 부산</button>
+    </div>
+   </form>
+   <section class="res" aria-live="polite">
+    <div class="big"><b id="n">–</b><span id="nlab">개 프로그램 해당</span></div>
+    <ul class="figs" id="figs"></ul>
+    <div class="cal"><h2 id="calh">최근 모집 시작 월</h2><div class="months" id="months"></div></div>
+   </section>
+  </div>
+ </div>
+</header>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:16px}
+.tools label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.tools select,.tools input[type=search]{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 10px}
+.tools input[type=search]{width:min(100%,260px)}
+.chk{display:flex!important;align-items:center;gap:8px;min-height:44px;color:var(--ink)!important;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--g2)}
+.count{margin:14px 0 4px;color:var(--mut);font-size:15px}
+.list{list-style:none;margin:0;padding:0}
+.it{border-bottom:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px}
+.it h3{margin:0;font-size:18px;line-height:1.3;font-weight:700}
+.org{color:var(--mut);font-size:15px}
+.amt{grid-column:2;grid-row:1/3;text-align:right;font-size:20px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.amt small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.st{font-size:14px;font-weight:600;white-space:nowrap}
+.st.open{color:var(--on)}.st.soon{color:var(--red)}.st.up{color:var(--amb)}.st.closed{color:var(--mut);font-weight:500}
+.tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;padding:3px 9px;border-radius:5px;background:var(--soft);white-space:nowrap}
+.tag.q{background:transparent;border:1px dashed var(--mut);color:var(--mut)}
+details{grid-column:1/-1;margin-top:4px}
+summary{cursor:pointer;font-size:14px;color:var(--mut);min-height:32px;display:flex;align-items:center}
+summary:focus-visible{outline:2px solid var(--on)}
+dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 14px;margin:8px 0 4px;font-size:15px}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+.go{display:inline-flex;align-items:center;min-height:40px;font-weight:600;color:var(--on)}
+.more{margin:22px 0 0;min-height:46px;padding:0 22px;border-radius:8px;border:1px solid var(--g2);background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+.more:hover{background:var(--soft)}
+.empty{padding:28px 0;color:var(--mut)}
+@media(max-width:600px){.it{grid-template-columns:minmax(0,1fr)}.amt{grid-column:1;grid-row:auto;text-align:left;font-size:18px}.amt small{display:inline;margin-left:6px}dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:6px}}
+</style>
+<main class="band">
+ <div class="wrap">
+  <div class="tools">
+   <label>검색<input type="search" id="q" placeholder="장학금명 또는 기관명"></label>
+   <label>학자금 유형<select id="aid"><option value="">전체</option></select></label>
+   <label>정렬<select id="sort"><option value="rec">모집 중 먼저, 날짜순</option><option value="amt">금액 높은 순</option><option value="name">기관명순</option></select></label>
+   <label class="chk"><input type="checkbox" id="nogpa">성적 기준 없음</label>
+   <label class="chk"><input type="checkbox" id="noinc">소득 기준 없음</label>
+   <label class="chk"><input type="checkbox" id="hide">마감된 모집 숨기기</label>
+   <label class="chk"><input type="checkbox" id="unc">지역 불명확 포함</label>
+  </div>
+  <p class="count" id="count"></p>
+  <ul class="list" id="list"></ul>
+  <button class="more" id="more" type="button" hidden>30개 더 보기</button>
+ </div>
+</main>
+
+<style>
+.foot{border-top:6px solid var(--g);color:var(--mut);font-size:14px}
+.foot p{margin:0 0 6px;max-width:80ch}
+</style>
+<footer class="band foot">
+ <div class="wrap">
+  <p>데이터 출처: 한국장학재단 학자금지원정보(대학생), 2026.11.10. 기준 (공공데이터포털 data.go.kr/data/15028252)<br>시·도 구분: 한국환경공단 전기차 충전소 데이터 기반 시군구–시도 대응표</p>
+  <p>※ 지원 금액은 지원내역의 첫 번째 금액 기준이며, 프로그램별로 단위(학기당·연간·총액)가 다를 수 있음<br>※ ‘기관 확인 필요’는 원본 데이터에 정보가 없는 항목으로, 조건이 없다는 의미가 아님<br>※ 정확한 내용은 각 기관 공식 공고 참고</p>
+  <p>Data Literacy Foundations (2026-2) 6조 | KENTECH</p>
+ </div>
+</footer>
+
+<script>
+{
+const REG=[["Seoul","서울"],["Busan","부산"],["Daegu","대구"],["Incheon","인천"],["Gwangju","광주"],["Daejeon","대전"],["Ulsan","울산"],["Sejong","세종"],["Gyeonggi","경기"],["Gangwon","강원"],["Chungbuk","충북"],["Chungnam","충남"],["Jeonbuk","전북"],["Jeonnam","전남"],["Gyeongbuk","경북"],["Gyeongnam","경남"],["Jeju","제주"]];
+const RK=Object.fromEntries(REG);
+const AIDS=["Local residency","Not classified","Other","Academic merit","Special talent","Income-based","Disability"];
+const AK={"Local residency":"지역연고","Not classified":"유형 미분류","Other":"기타","Academic merit":"성적우수","Special talent":"특기자","Income-based":"소득구분","Disability":"장애인"};
+const MON=["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
+const MONL=MON;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=d=>(d.getFullYear()!==REF().getFullYear()?d.getFullYear()+"년 ":"")+(d.getMonth()+1)+"월 "+d.getDate()+"일";
+const won=m=>m.toLocaleString("ko")+"만원";
+const DAY=864e5;
+$("region").innerHTML=REG.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+$("aid").innerHTML+=AIDS.map(a=>`<option value="${a}">${AK[a]}</option>`).join("");
+$("ref").value=iso(new Date());
+const REF=()=>{const v=$("ref").value;return v?pd(v):new Date(new Date().setHours(0,0,0,0))};
+
+let P=[],shown=30,cur=[];
+const ids=["school","grade","major","region","ref","q","aid","sort","nogpa","noinc","hide","unc"];
+let saved={};try{saved=JSON.parse(localStorage.getItem("sf-state")||"{}")}catch(e){}
+for(const k of ids){if(saved[k]===undefined)continue;const el=$(k);if(el.type==="checkbox")el.checked=saved[k];else if(k!=="ref")el.value=saved[k]}
+if(!saved.school){$("school").value="0";$("grade").value="2";$("major").value="0";$("region").value="Jeonnam"}
+const save=()=>{const o={};for(const k of ids){const el=$(k);o[k]=el.type==="checkbox"?el.checked:el.value}try{localStorage.setItem("sf-state",JSON.stringify(o))}catch(e){}};
+
+const ok=(set,v,free)=>set.includes(v)||set.includes(free[0])||set.includes(free[1]);
+
+function status(p,ref){
+ if(p.e<ref){const stale=(ref-p.e)>400*DAY;return{k:"closed",ord:2}}
+ if(p.s>ref)return{k:"up",ord:1};
+ return{k:"open",ord:0};
+}
+function nextOpen(p,ref){let d=new Date(ref.getFullYear(),p.s.getMonth(),p.s.getDate());if(d<ref)d=new Date(ref.getFullYear()+1,p.s.getMonth(),p.s.getDate());return d}
+
+function run(){
+ save();
+ const ref=REF(),sc=+$("school").value,gr=+$("grade").value,mj=+$("major").value,rg=$("region").value;
+ const base=P.filter(p=>ok(p.school,sc,[9,10])&&ok(p.grade,gr,[12,13])&&ok(p.major,mj,[8,9]));
+ const match=[],unclear=[];
+ for(const p of base){if(p.rs==="n"||p.regions.includes(rg))match.push(p);else if(p.rs==="u")unclear.push(p)}
+ for(const p of base)p.st=status(p,ref);
+ const openN=match.filter(p=>p.st.k==="open").length;
+ const soonN=match.filter(p=>p.st.k==="up"&&(p.s-ref)<=30*DAY).length+match.filter(p=>p.st.k==="closed"&&(nextOpen(p,ref)-ref)<=30*DAY).length;
+ const own=match.filter(p=>p.rs==="r").length;
+ const amts=match.map(p=>p.amt).filter(a=>a!=null).sort((a,b)=>a-b);
+ const med=amts.length?(amts.length%2?amts[(amts.length-1)/2]:(amts[amts.length/2-1]+amts[amts.length/2])/2):null;
+ $("n").textContent=match.length.toLocaleString("ko");
+ $("figs").innerHTML=[["hot",openN,fmt(ref)+" 모집 중"],["",soonN,"30일 안에 열릴 예정"],["",own,RK[rg]+" 거주자 대상"],["",unclear.length,"지역 불명확, 확인 필요"],["",med==null?"–":won(med),"지원금 중앙값"]].map(([c,v,l])=>`<li class="${c}"><b>${esc(v)}</b>${esc(l)}</li>`).join("");
+ const byM=Array(12).fill(0);for(const p of match)byM[p.s.getMonth()]++;
+ const mx=Math.max(1,...byM),top=byM.indexOf(Math.max(...byM)),nm=ref.getMonth();
+ $("months").innerHTML=byM.map((v,i)=>`<div class="mo${i===nm?" now":""}${i===top?" top":""}" title="${MONL[i]}: ${v}개"><div class="bar" style="height:${v/mx*100}%"></div><i>${v}</i><span>${i+1}</span></div>`).join("");
+ $("calh").textContent=`최근 모집 시작 월 · 가장 많은 달: ${MONL[top]}`;
+
+ const q=$("q").value.trim().toLowerCase(),aid=$("aid").value;
+ let L=$("unc").checked?match.concat(unclear):match.slice();
+ if(q)L=L.filter(p=>(p.prog+" "+p.org).toLowerCase().includes(q));
+ if(aid)L=L.filter(p=>p.aid===aid);
+ if($("nogpa").checked)L=L.filter(p=>p.gpaS==="none");
+ if($("noinc").checked)L=L.filter(p=>p.incS==="none");
+ if($("hide").checked)L=L.filter(p=>p.st.k!=="closed");
+ const s=$("sort").value;
+ const key=p=>p.st.k==="open"?p.e:p.st.k==="up"?p.s:nextOpen(p,ref);
+ if(s==="rec")L.sort((a,b)=>a.st.ord-b.st.ord||key(a)-key(b));
+ else if(s==="amt")L.sort((a,b)=>(b.amt??-1)-(a.amt??-1));
+ else L.sort((a,b)=>a.org.localeCompare(b.org,"ko")||a.prog.localeCompare(b.prog,"ko"));
+ cur=L;shown=30;draw();
+}
+
+function stLine(p,ref){
+ if(p.st.k==="open"){const d=Math.round((p.e-ref)/DAY);return d<=7?`<span class="st soon">모집 중 · ${d===0?"오늘":d===1?"내일":d+"일 후"} 마감 (${fmt(p.e)})</span>`:`<span class="st open">모집 중 · ${fmt(p.e)} 마감</span>`}
+ if(p.st.k==="up")return`<span class="st up">${fmt(p.s)} 모집 시작 · ${fmt(p.e)} 마감</span>`;
+ const old=(ref-p.e)>400*DAY;
+ return`<span class="st closed">마감 · 최근 모집 ${p.s.getFullYear()}년 ${MON[p.s.getMonth()]} · 보통 ${MONL[p.s.getMonth()]}에 모집${old?" · 오래된 정보일 수 있음":""}</span>`;
+}
+const crit=(s,txt,label)=>s==="none"?`<span class="tag">${label} 기준 없음</span>`:s==="unknown"?`<span class="tag q">${label}: 기관 확인 필요</span>`:`<span class="tag">${label} 기준 있음</span>`;
+const row=(k,v)=>v&&v!=="해당없음"&&v!=="○ 해당없음"?`<dt>${k}</dt><dd>${esc(v)}</dd>`:"";
+
+function draw(){
+ const ref=REF(),rg=$("region").value;
+ $("count").textContent=cur.length?`전체 ${cur.length.toLocaleString("ko")}개 중 ${Math.min(shown,cur.length)}개 표시`:"";
+ $("list").innerHTML=cur.length?cur.slice(0,shown).map(p=>`<li class="it">
+  <h3>${esc(p.prog)}</h3>
+  <div class="amt">${p.amt!=null?won(p.amt):"–"}<small>${esc(AK[p.aid])}</small></div>
+  <div class="org">${esc(p.org)} · ${esc(p.orgType)}</div>
+  <div>${stLine(p,ref)}</div>
+  <div class="tags">${p.rs==="n"?`<span class="tag">전국</span>`:p.rs==="r"?`<span class="tag">${esc(p.regions.map(r=>RK[r]||r).join(", "))} 거주자</span>`:`<span class="tag q">지역 불명확</span>`}${crit(p.gpaS,p.gpa,"성적")}${crit(p.incS,p.inc,"소득")}${p.selS==="unknown"?`<span class="tag q">선발방법: 기관 확인 필요</span>`:""}</div>
+  <details><summary>지원 조건과 지원 내역</summary><dl>${row("지원내역",p.sup)}${row("성적기준",p.gpa)}${row("소득기준",p.inc)}${row("지역거주",p.res)}${row("특정자격",p.spec)}${row("선발방법",p.sel)}${row("선발인원",p.n)}${row("자격제한",p.rst)}<dt>모집기간</dt><dd>${esc(iso(p.s))} – ${esc(iso(p.e))}</dd></dl>${p.url?`<a class="go" href="${esc(p.url)}" target="_blank" rel="noopener">공식 홈페이지 ↗</a>`:`<span class="org">홈페이지 정보 없음</span>`}</details>
+ </li>`).join(""):`<li class="empty">조건에 맞는 프로그램이 없습니다.</li>`;
+ $("more").hidden=shown>=cur.length;
+ $("more").textContent=`${Math.min(30,cur.length-shown)}개 더 보기`;
+}
+
+$("f").addEventListener("input",run);$("f").addEventListener("submit",e=>e.preventDefault());
+for(const k of ["q","aid","sort","nogpa","noinc","hide","unc"])$(k).addEventListener("input",run);
+$("more").addEventListener("click",()=>{shown+=30;draw()});
+document.querySelectorAll(".preset button").forEach(b=>b.addEventListener("click",()=>{const [s,g,m,r]=b.dataset.p.split(",");$("school").value=s;$("grade").value=g;$("major").value=m;$("region").value=r;run()}));
+
+(async()=>{
+ try{
+  const r=await fetch("programs.json");const rd=r.body.getReader();const parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$("src").textContent=`한국장학재단 학자금지원정보 (공공데이터포털, 2026-11-10 파일) · ${(got/1048576).toFixed(1)} MB 불러오는 중…`}
+  const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+  const arr=JSON.parse(txt);const meta=arr[0],F=meta.fields;
+  P=arr.slice(1).map(a=>{const o={};F.forEach((f,i)=>o[f]=a[i]);o.s=pd(o.start);o.e=pd(o.end);return o});
+  $("src").textContent=`한국장학재단 학자금지원정보 (공공데이터포털, 2026-11-10 파일) · ${new Set(P.map(p=>p.org)).size}개 기관, ${P.length.toLocaleString("ko")}개 프로그램`;
+  run();
+ }catch(e){$("src").textContent="데이터를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.";}
+})();
+}
+</script>
+</body>
+</html>
